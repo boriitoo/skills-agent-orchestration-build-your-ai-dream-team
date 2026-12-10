@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5f8">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="eyebrow">TEAM OVERVIEW</p>
+        <h1>Project Pulse</h1>
+        <p class="dashboard-subtitle">A clear view of what your team is working on and what needs attention.</p>
+      </header>
+
+      <section class="projects-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">AT A GLANCE</p>
+            <h2 id="projects-heading">Your projects</h2>
+          </div>
+          <p class="section-note">Current status and latest activity</p>
+        </div>
+        <div id="project-state" class="state-message" role="status" aria-live="polite">
+          <span class="loading-indicator" aria-hidden="true"></span>
+          <span>Loading projects…</span>
+        </div>
+        <div id="project-grid" class="project-grid" aria-label="Projects"></div>
+      </section>
+    </main>
+
+    <script>
+      const stateRegion = document.querySelector("#project-state");
+      const projectGrid = document.querySelector("#project-grid");
+
+      function showState(message, kind) {
+        stateRegion.className = `state-message state-${kind}`;
+        stateRegion.replaceChildren(document.createTextNode(message));
+        stateRegion.hidden = false;
+      }
+
+      function isProjectRecord(project) {
+        return project !== null
+          && typeof project === "object"
+          && ["name", "owner", "status", "recentActivity", "priority"]
+            .every((field) => typeof project[field] === "string" && project[field].trim() !== "");
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.className = "project-name";
+        heading.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Owned by ${project.owner}`;
+
+        const badges = document.createElement("div");
+        badges.className = "project-badges";
+
+        const status = document.createElement("span");
+        status.className = "badge status-badge";
+        status.textContent = `Status: ${project.status}`;
+
+        const priority = document.createElement("span");
+        priority.className = "badge priority-badge";
+        priority.textContent = `Priority: ${project.priority}`;
+
+        const activityLabel = document.createElement("p");
+        activityLabel.className = "activity-label";
+        activityLabel.textContent = "Recent activity";
+
+        const activity = document.createElement("p");
+        activity.className = "project-activity";
+        activity.textContent = project.recentActivity;
+
+        badges.append(status, priority);
+        card.append(heading, owner, badges, activityLabel, activity);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            throw new Error("The project data could not be read. Check that project-data.json contains valid JSON.");
+          }
+
+          if (data === null || typeof data !== "object" || !Array.isArray(data.projects)) {
+            throw new Error('The project data is malformed. It must contain a "projects" array.');
+          }
+          if (data.projects.some((project) => !isProjectRecord(project))) {
+            throw new Error("The project data is malformed. Each project must include a name, owner, status, recentActivity, and priority.");
+          }
+
+          if (data.projects.length === 0) {
+            showState("No projects yet. Project updates will appear here when they are available.", "empty");
+            return;
+          }
+
+          projectGrid.replaceChildren(...data.projects.map(createProjectCard));
+          stateRegion.hidden = true;
+        } catch (error) {
+          showState(error instanceof TypeError
+            ? "Projects could not be loaded. Check your connection and make sure the dashboard is served over HTTP."
+            : `Unable to show projects: ${error.message}`, "error");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

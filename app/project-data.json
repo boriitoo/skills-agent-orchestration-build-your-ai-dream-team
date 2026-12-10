@@ -1,0 +1,39 @@
+{
+  "projects": [
+    {
+      "name": "Customer Insights Hub",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Reviewed the latest research findings and shared the discovery summary.",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile Onboarding Refresh",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "The updated onboarding flow is ready for its first usability review.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Quarterly Reliability Work",
+      "owner": "Avery Chen",
+      "status": "Needs attention",
+      "recentActivity": "A dependency update is awaiting a decision before the next release.",
+      "priority": "High"
+    },
+    {
+      "name": "Design System Foundations",
+      "owner": "Sam Rivera",
+      "status": "Planning",
+      "recentActivity": "Collected component feedback from product and engineering partners.",
+      "priority": "Low"
+    },
+    {
+      "name": "Billing Experience Improvements",
+      "owner": "Taylor Brooks",
+      "status": "On track",
+      "recentActivity": "Completed the first pass of the invoice history layout.",
+      "priority": "Medium"
+    }
+  ]
+}
